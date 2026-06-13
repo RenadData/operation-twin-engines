@@ -145,7 +145,7 @@ terraform destroy
 
 ---
 
-## 👩‍💻 Author
+##  Author
 
 **Renad Alamri**
 [LinkedIn](https://www.linkedin.com/in/renad-alamri-) · [GitHub](https://github.com/RenadData)
