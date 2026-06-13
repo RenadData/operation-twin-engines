@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Operation Twin Engines — Frontend</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    h1 { font-size: 2rem; margin-bottom: 0.5rem; color: #38bdf8; }
+    .subtitle { color: #64748b; margin-bottom: 2.5rem; font-size: 0.9rem; }
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 2rem;
+      width: 100%;
+      max-width: 600px;
+      margin-bottom: 1.5rem;
+    }
+    .card h2 { font-size: 1rem; color: #94a3b8; margin-bottom: 1rem; text-transform: uppercase; letter-spacing: 0.1em; }
+    .network-info { display: flex; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+    .badge {
+      padding: 0.4rem 1rem;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .badge-blue  { background: rgba(56,189,248,0.15); color: #38bdf8; border: 1px solid rgba(56,189,248,0.3); }
+    .badge-green { background: rgba(52,211,153,0.15); color: #34d399; border: 1px solid rgba(52,211,153,0.3); }
+    button {
+      background: #38bdf8;
+      color: #0f172a;
+      border: none;
+      padding: 0.75rem 2rem;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: opacity 0.2s;
+      width: 100%;
+    }
+    button:hover { opacity: 0.85; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    #status {
+      margin-top: 1.5rem;
+      padding: 1rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      line-height: 1.6;
+      display: none;
+    }
+    #status.success { background: rgba(52,211,153,0.1); border: 1px solid rgba(52,211,153,0.3); color: #34d399; }
+    #status.error   { background: rgba(248,113,113,0.1); border: 1px solid rgba(248,113,113,0.3); color: #f87171; }
+    .data-list { list-style: none; margin-top: 0.5rem; }
+    .data-list li { padding: 0.3rem 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+    .data-list li:last-child { border-bottom: none; }
+    .footer { margin-top: 2rem; color: #334155; font-size: 0.78rem; }
+  </style>
+</head>
+<body>
+
+  <h1>⚙️ Operation Twin Engines</h1>
+  <p class="subtitle">Frontend VM (vpc-frontend) → Backend VM (vpc-backend) via VPC Peering</p>
+
+  <div class="card">
+    <h2>Network Info</h2>
+    <div class="network-info">
+      <span class="badge badge-blue">Frontend: vpc-frontend | 10.0.1.x</span>
+      <span class="badge badge-green">Backend: vpc-backend | 10.0.2.x</span>
+    </div>
+    <p style="color:#64748b;font-size:0.85rem;">
+      This page is served from the <strong style="color:#e2e8f0">frontend VM</strong>.
+      Clicking the button below makes a request to the <strong style="color:#e2e8f0">backend VM</strong>
+      using its <strong style="color:#e2e8f0">internal IP</strong> via VPC peering —
+      traffic never leaves Google's private network.
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>Backend API Call</h2>
+    <!-- Replace BACKEND_INTERNAL_IP with the actual internal IP from terraform output -->
+    <button id="fetchBtn" onclick="fetchBackend()">
+      Fetch Data from Backend API →
+    </button>
+    <div id="status"></div>
+  </div>
+
+  <p class="footer">GCP · VPC Peering · Terraform · Flask · Renad Alamri</p>
+
+  <script>
+    // Replace this with the backend VM's internal IP after terraform apply
+    const BACKEND_IP = "BACKEND_INTERNAL_IP";
+    const BACKEND_URL = `http://${BACKEND_IP}:5000/api/data`;
+
+    async function fetchBackend() {
+      const btn = document.getElementById("fetchBtn");
+      const status = document.getElementById("status");
+
+      btn.disabled = true;
+      btn.textContent = "Connecting via VPC peering...";
+      status.style.display = "none";
+
+      try {
+        const res = await fetch(BACKEND_URL);
+        const data = await res.json();
+
+        status.className = "success";
+        status.style.display = "block";
+        status.innerHTML = `
+          <strong>✅ Connected successfully!</strong><br/>
+          Source: ${data.source}<br/>
+          Message: ${data.message}<br/><br/>
+          <strong>Data received:</strong>
+          <ul class="data-list">
+            ${data.items.map(i => `<li>${i.name}: ${i.value}</li>`).join("")}
+          </ul>
+        `;
+      } catch (err) {
+        status.className = "error";
+        status.style.display = "block";
+        status.innerHTML = `
+          <strong>❌ Connection failed</strong><br/>
+          Make sure the backend VM is running and BACKEND_INTERNAL_IP is set correctly.<br/>
+          Error: ${err.message}
+        `;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Fetch Data from Backend API →";
+      }
+    }
+  </script>
+
+</body>
+</html>
