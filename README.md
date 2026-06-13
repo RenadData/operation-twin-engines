@@ -1,16 +1,11 @@
-# ⚙️ Operation Twin Engines — GCP Networking & Terraform
+#  Operation Twin Engines — GCP Networking & Terraform
 
 A full frontend-backend architecture on Google Cloud Platform, built across two VPCs connected via VPC Peering, with the entire infrastructure managed as code using Terraform.
 
----
-
-## 🗂️ Project Overview
-
-This project demonstrates cloud networking fundamentals by deploying two isolated VPCs that communicate through private VPC peering — meaning traffic between the frontend and backend never touches the public internet.
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 ```
                     [ Browser ]
@@ -34,22 +29,10 @@ This project demonstrates cloud networking fundamentals by deploying two isolate
               └──────────────────────┘
 ```
 
----
-
-## 🛠️ Tech Stack
-
-| Layer | Tool |
-|-------|------|
-| Cloud Provider | Google Cloud Platform (GCP) |
-| Infrastructure as Code | Terraform |
-| Networking | VPC, Subnets, VPC Peering, Firewall Rules |
-| Compute | GCP Compute Engine (e2-micro) |
-| Backend | Python / Flask |
-| Frontend | HTML / CSS / JavaScript |
 
 ---
 
-## 📁 Project Structure
+## Project Structure
 
 ```
 operation-twin-engines/
@@ -66,7 +49,7 @@ operation-twin-engines/
 
 ---
 
-## 🚀 Deployment Guide
+##  Deployment Guide
 
 ### Prerequisites
 - GCP account with a project created
@@ -153,7 +136,7 @@ terraform destroy
 
 ---
 
-## 🔑 Key Concepts Demonstrated
+## Key Concepts Demonstrated
 
 - **VPC Peering** — private connectivity between two isolated networks without public internet exposure
 - **Infrastructure as Code** — entire environment reproducible with a single `terraform apply`
